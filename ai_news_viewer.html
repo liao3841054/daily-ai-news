@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 新闻查看器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .news-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .news-content {
+            padding: 20px;
+        }
+
+        .news-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-source {
+            color: #999;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .news-date {
+            color: #aaa;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .news-description {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .news-topic {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .news-api {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #fee;
+            padding: 20px;
+            border-radius: 8px;
+            color: #c00;
+            text-align: center;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI 新闻中心</h1>
+            <div class="stats">
+                <div class="stat-item" id="total-articles">总计: 0 篇</div>
+                <div class="stat-item" id="last-updated">最后更新: -</div>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="refresh-btn" onclick="loadNews()">🔄 刷新新闻</button>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-input" id="search-input" placeholder="搜索新闻（支持中英文）..." oninput="filterNews()">
+        </div>
+
+        <div class="filter-container" id="topic-filters">
+            <button class="filter-btn active" data-topic="all" onclick="filterByTopic('all')">全部</button>
+        </div>
+
+        <div class="news-grid" id="news-grid">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+
+    <script>
+        let allArticles = [];
+        let filteredArticles = [];
+        let uniqueTopics = new Set();
+
+        async function loadNews() {
+            const grid = document.getElementById('news-grid');
+            grid.innerHTML = '<div class="loading">加载中...</div>';
+
+            try {
+                const response = await fetch('ai_news_data.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                allArticles = data.articles || [];
+                filteredArticles = [...allArticles];
+
+                // 更新统计信息
+                document.getElementById('total-articles').textContent = `总计: ${data.total_articles} 篇`;
+                document.getElementById('last-updated').textContent = `最后更新: ${formatDate(data.fetched_at)}`;
+
+                // 获取唯一主题
+                uniqueTopics = new Set(allArticles.map(a => a.topic).filter(t => t && t !== 'unknown'));
+                createTopicFilters();
+
+                // 显示新闻
+                displayNews(filteredArticles);
+
+            } catch (error) {
+                console.error('加载新闻失败:', error);
+                grid.innerHTML = '<div class="error">❌ 加载失败: ' + error.message + '<br><br>请先运行 python3 fetch_news.py 获取新闻数据</div>';
+            }
+        }
+
+        function createTopicFilters() {
+            const filtersContainer = document.getElementById('topic-filters');
+            filtersContainer.innerHTML = '<button class="filter-btn active" data-topic="all" onclick="filterByTopic(\'all\')">全部</button>';
+
+            uniqueTopics.forEach(topic => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.dataset.topic = topic;
+                btn.textContent = topic;
+                btn.onclick = () => filterByTopic(topic);
+                filtersContainer.appendChild(btn);
+            });
+        }
+
+        function displayNews(articles) {
+            const grid = document.getElementById('news-grid');
+
+            if (articles.length === 0) {
+                grid.innerHTML = '<div class="no-results">😔 没有找到相关新闻</div>';
+                return;
+            }
+
+            grid.innerHTML = articles.map(article => `
+                <div class="news-card" onclick="window.open('${article.url}', '_blank')">
+                    ${article.imageUrl ? `<img src="${article.imageUrl}" alt="新闻图片" class="news-image" onerror="this.style.display='none'">` : ''}
+                    <div class="news-content">
+                        <h3 class="news-title">${escapeHtml(article.title_zh || article.title)}</h3>
+                        <div class="news-source">${escapeHtml(article.source)}</div>
+                        <div class="news-date">${formatDate(article.publishedAt)}</div>
+                        <p class="news-description">${escapeHtml(article.description_zh || article.description || '暂无描述')}</p>
+                        <div class="news-footer">
+                            ${article.topic ? `<span class="news-topic">${escapeHtml(article.topic.substring(0, 20))}</span>` : ''}
+                            <span class="news-api">${article.api_source}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterByTopic(topic) {
+            // 更新按钮状态
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.topic === topic);
+            });
+
+            if (topic === 'all') {
+                filteredArticles = [...allArticles];
+            } else {
+                filteredArticles = allArticles.filter(a => a.topic === topic);
+            }
+
+            // 应用搜索过滤
+            applySearch();
+        }
+
+        function filterNews() {
+            applySearch();
+        }
+
+        function applySearch() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+
+            let result = filteredArticles;
+
+            if (searchTerm) {
+                result = result.filter(article =>
+                    (article.title && article.title.toLowerCase().includes(searchTerm)) ||
+                    (article.title_zh && article.title_zh.toLowerCase().includes(searchTerm)) ||
+                    (article.description && article.description.toLowerCase().includes(searchTerm)) ||
+                    (article.description_zh && article.description_zh.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            displayNews(result);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 页面加载时获取新闻
+        loadNews();
+    </script>
+</body>
+</html>
