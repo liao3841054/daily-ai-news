@@ -62,6 +62,7 @@ def main():
         return
 
     access_url = f"http://{IP}:{PORT}"
+    local_url = f"http://localhost:{PORT}"
     
     try:
         # 监听所有网络接口 (0.0.0.0) 以支持外部访问
@@ -70,7 +71,8 @@ def main():
             httpd.allow_reuse_address = True
             
             print(f"🚀 新闻查看器服务器启动成功！")
-            print(f"🌐 访问地址: {access_url}")
+            print(f"🌐 远程访问地址: {access_url}")
+            print(f"🌐 本地访问地址: {local_url}")
             print(f"📁 HTML文件: {HTML_FILE}")
             print(f"📊 数据文件: {DATA_FILE}")
             print(f"\n按 Ctrl+C 停止服务器\n")
