@@ -2,6 +2,8 @@
 
 获取全球最新AI新闻，支持自定义主题，提供现代化网页查看器。
 
+**GitHub Repository**: https://github.com/liao3841054/daily-ai-news
+
 ## 快速开始
 
 ### 1. 获取新闻
